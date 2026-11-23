@@ -1,0 +1,81 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            platform: macos-arm64
+          - runner: macos-15-intel
+            platform: macos-x86_64
+          - runner: ubuntu-24.04
+            platform: ubuntu-24.04-x86_64
+    runs-on: ${{ matrix.runner }}
+    env:
+      PACKAGE: Opentone-${{ github.ref_name }}-${{ matrix.platform }}
+      BUILD_OUTPUT: build/release/Opentone_artefacts/Release
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libasound2-dev libx11-dev \
+            libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev \
+            libfreetype6-dev libfontconfig1-dev libgl1-mesa-dev
+      - name: Configure
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            cmake --preset release -DBUILD_TESTING=OFF -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0
+          else
+            cmake --preset release -DBUILD_TESTING=OFF
+          fi
+      - name: Build Opentone
+        run: cmake --build --preset release --target Opentone --parallel 2
+      - name: Package macOS app
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent "$BUILD_OUTPUT/Opentone.app" "dist/$PACKAGE.zip"
+      - name: Package Linux app
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p "staging/$PACKAGE" dist
+          cp -R "$BUILD_OUTPUT/Opentone" "$BUILD_OUTPUT/LICENSE" \
+            "$BUILD_OUTPUT/THIRD_PARTY_NOTICES.md" "$BUILD_OUTPUT/licenses" "staging/$PACKAGE/"
+          tar -C staging -czf "dist/$PACKAGE.tar.gz" "$PACKAGE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
+            --title "Opentone ${GITHUB_REF_NAME#v}" \
+            --notes "Desktop builds for macOS and Ubuntu 24.04. See the [installation guide](https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/.docs/Build-and-Run.md) for platform requirements and launch instructions."
