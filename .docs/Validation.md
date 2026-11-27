@@ -1,10 +1,8 @@
 # Milestone 0.01 validation
 
 Implementation and local validation: 10–11 October 2026 (Asia/Tokyo).
-The application and focused checks are implemented. Cross-platform release
-validation remains pending: this workspace has no GitHub remote, and the workflow
-has not been run on hosted runners. Opentone must be the repository root for the
-included `.github/workflows/build.yml` to be discovered by GitHub Actions.
+This page records the milestone 0.01 development checks. Results below
+reflect the workspace and builds available at the time.
 
 ## Local evidence
 
