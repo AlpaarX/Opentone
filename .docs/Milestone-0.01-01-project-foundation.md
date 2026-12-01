@@ -4,9 +4,12 @@
 
 Establish a native Opentone desktop application and reproducible builds for macOS, Windows and Linux. This milestone delivers an audio arrangement editor with editing during playback.
 
-## Dependencies
+## Status
 
-None. The workspace currently has no application code.
+The desktop application, pinned build configuration, and license notices are in the
+repository. v0.0.1 packages macOS and Ubuntu. The three-platform Build workflow
+still fails, so a green Windows, macOS, and Linux CI run remains open.
+[Build run](https://github.com/AlpaarX/Opentone/actions/runs/47616191083)
 
 ## Implementation requirements
 
