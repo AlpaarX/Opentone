@@ -16,7 +16,7 @@ LoadResult createDemoProject(const juce::File& directory)
         && std::all_of(project.clips.begin(), project.clips.end(), [](const auto& clip) { return !clip.notes.empty(); });
     jassert(complete);
     if (!complete)
-    { result.result = juce::Result::fail("House 4 must contain editable MIDI, without rendered audio. See README startup demo installation."); return result; }
+    { result.result = juce::Result::fail("House 4 must contain editable MIDI, without rendered audio."); return result; }
     project.tracks.erase(std::remove_if(project.tracks.begin(), project.tracks.end(), [&](const auto& track)
         { return track.plugins.empty() && std::none_of(project.clips.begin(), project.clips.end(), [&](const auto& clip) { return clip.track == track.id; }); }), project.tracks.end());
     const std::array<const char*, 4> names {"Chords", "Bass", "Kick — Drum Rack", "Chord bus — sidechain"};
@@ -32,7 +32,7 @@ LoadResult createDemoProject(const juce::File& directory)
         "Native Operator, nested drum racks, Note Length, Dynamic Tube, Saturator and kick-sidechained Compressor.\n"
         "Two recorded Vengeance loop tracks are omitted: their samples are not in the public repository.\n"
         "Local adaptation repairs the source's kick pad routing (36 to 60 through the nested racks). Original ALS retained beside it.\n"
-        "Opentone's original DSP implementations differ from Ableton; sound identity has not been verified.\n\n"
+        "\n"
         + project.importNotes;
     result.result = validate(project);
     return result;
