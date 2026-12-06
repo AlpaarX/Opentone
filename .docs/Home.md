@@ -12,5 +12,3 @@ Opentone is a native desktop audio workstation built with C++ and JUCE.
 ## Project development
 
 - [Architecture](Architecture)
-- [Milestone 0.01](Milestone-0.01)
-- [Validation archive](Validation)
