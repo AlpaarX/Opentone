@@ -6,8 +6,8 @@ Allow import, move, trim, delete, undo and redo during playback while preserving
 
 ## Dependencies
 
-- [Task 04: Audio playback engine](04-audio-playback-engine.md)
-- [Task 02: Project model and editing](02-project-model-and-editing.md)
+- [Task 04: Audio playback engine](Milestone-0.01-04-audio-playback-engine)
+- [Task 02: Project model and editing](Milestone-0.01-02-project-model-and-editing)
 
 ## Implementation requirements
 

@@ -6,7 +6,7 @@ Play multi-track audio arrangements with bounded memory and a shared sample cloc
 
 ## Dependencies
 
-- [Task 02: Project model and editing](02-project-model-and-editing.md)
+- [Task 02: Project model and editing](Milestone-0.01-02-project-model-and-editing)
 - Task 03 supplies project assets for end-to-end integration; engine checks can use generated fixtures before it is complete.
 
 ## Implementation requirements

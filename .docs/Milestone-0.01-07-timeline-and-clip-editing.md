@@ -6,8 +6,8 @@ Deliver the first arrangement workflow with waveform clips and editing during pl
 
 ## Dependencies
 
-- [Task 05: Live arrangement updates](05-live-arrangement-updates.md)
-- [Task 06: Application shell and project browser](06-application-shell-and-project-browser.md)
+- [Task 05: Live arrangement updates](Milestone-0.01-05-live-arrangement-updates)
+- [Task 06: Application shell and project browser](Milestone-0.01-06-application-shell-and-project-browser)
 
 ## Implementation requirements
 

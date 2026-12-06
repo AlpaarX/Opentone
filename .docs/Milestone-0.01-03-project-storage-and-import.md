@@ -6,7 +6,7 @@ Make projects portable and protect existing projects and original audio from fai
 
 ## Dependencies
 
-- [Task 02: Project model and editing](02-project-model-and-editing.md)
+- [Task 02: Project model and editing](Milestone-0.01-02-project-model-and-editing)
 
 ## Implementation requirements
 

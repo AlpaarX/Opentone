@@ -6,8 +6,8 @@ Connect project lifecycle, assets and transport through an accessible desktop in
 
 ## Dependencies
 
-- [Task 03: Project storage and import](03-project-storage-and-import.md)
-- [Task 04: Audio playback engine](04-audio-playback-engine.md)
+- [Task 03: Project storage and import](Milestone-0.01-03-project-storage-and-import)
+- [Task 04: Audio playback engine](Milestone-0.01-04-audio-playback-engine)
 
 ## Implementation requirements
 

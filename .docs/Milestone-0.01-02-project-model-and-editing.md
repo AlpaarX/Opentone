@@ -6,7 +6,7 @@ Create the authoritative arrangement model and the operations used by the editor
 
 ## Dependencies
 
-- [Task 01: Project foundation](01-project-foundation.md)
+- [Task 01: Project foundation](Milestone-0.01-01-project-foundation)
 
 ## Implementation requirements
 

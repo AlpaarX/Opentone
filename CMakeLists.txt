@@ -25,7 +25,7 @@ juce_add_gui_app(Opentone
     PRODUCT_NAME "Opentone"
     COMPANY_NAME "Opentone"
     BUNDLE_ID "org.opentone.desktop"
-    PLIST_TO_MERGE "<plist><dict><key>NSLocalNetworkUsageDescription</key><string>Opentone uses Ableton Link to synchronize tempo with music apps on your local network.</string></dict></plist>"
+    PLIST_TO_MERGE "<plist><dict><key>NSLocalNetworkUsageDescription</key><string>Opentone uses the local network to synchronize tempo with compatible music apps.</string></dict></plist>"
     MICROPHONE_PERMISSION_ENABLED TRUE
     MICROPHONE_PERMISSION_TEXT "Opentone records microphone audio into armed audio tracks."
     ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/assets/opentone.png"

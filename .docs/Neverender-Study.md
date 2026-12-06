@@ -17,7 +17,7 @@ newly generated for this study, rather than the generic factory sampler presets.
 ## Production references
 
 [Justice's Mix with the Masters session](https://mixwiththemasters.com/videos/justice-justice-neverender)
-describes the original Ableton project, the PPG Wave, resampling, resynthesis,
+describes the original production project, the PPG Wave, resampling, resynthesis,
 spectral transformation, drum sound design, and mix processing. Only the public
 summary was available for this implementation; the full session and stems were
 not used.

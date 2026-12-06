@@ -31,7 +31,7 @@ double numeric(const juce::String& text, double fallback)
 {
     if (text.isEmpty()) return fallback;
     char* end = nullptr; const auto* begin = text.toRawUTF8(); const auto result = std::strtod(begin, &end);
-    if (end == begin || *end != 0 || !std::isfinite(result)) throw std::runtime_error("Invalid numeric value in Live Set.");
+    if (end == begin || *end != 0 || !std::isfinite(result)) throw std::runtime_error("Invalid numeric value in .als project.");
     return result;
 }
 double number(const Xml* node, const juce::String& address, double fallback)
@@ -40,7 +40,7 @@ bool boolean(const Xml* node, const juce::String& address, bool fallback)
 {
     const auto text = value(node, address);
     if (text.isEmpty()) return fallback;
-    if (text != "true" && text != "false") throw std::runtime_error("Invalid boolean value in Live Set.");
+    if (text != "true" && text != "false") throw std::runtime_error("Invalid boolean value in .als project.");
     return text == "true";
 }
 const Xml* descendant(const Xml* node, const juce::String& tag)
@@ -54,7 +54,7 @@ int count(const Xml* node, const juce::String& tag)
 { if (!node) return 0; int result = node->hasTagName(tag) ? 1 : 0; for (auto* child : node->getChildIterator()) result += count(child, tag); return result; }
 juce::String readXml(const juce::File& file)
 {
-    if (!file.existsAsFile() || file.getSize() > 64 * 1024 * 1024) throw std::runtime_error("Live Set is missing or exceeds 64 MB.");
+    if (!file.existsAsFile() || file.getSize() > 64 * 1024 * 1024) throw std::runtime_error(".als project is missing or exceeds 64 MB.");
     juce::FileInputStream source(file); if (!source.openedOk()) throw std::runtime_error("Could not read Live Set.");
     const auto compressed = source.readByte() == static_cast<char>(0x1f) && source.readByte() == static_cast<char>(0x8b); source.setPosition(0);
     juce::GZIPDecompressorInputStream gzip(&source, false, juce::GZIPDecompressorInputStream::gzipFormat);
@@ -62,7 +62,7 @@ juce::String readXml(const juce::File& file)
     juce::MemoryBlock bytes; std::array<char, 32768> buffer {};
     for (;;)
     { const auto size = input.read(buffer.data(), static_cast<int>(buffer.size())); if (size <= 0) break;
-      if (bytes.getSize() + static_cast<size_t>(size) > 128 * 1024 * 1024) throw std::runtime_error("Expanded Live Set exceeds 128 MB."); bytes.append(buffer.data(), static_cast<size_t>(size)); }
+      if (bytes.getSize() + static_cast<size_t>(size) > 128 * 1024 * 1024) throw std::runtime_error("Expanded .als project exceeds 128 MB."); bytes.append(buffer.data(), static_cast<size_t>(size)); }
     const auto text = juce::String::fromUTF8(static_cast<const char*>(bytes.getData()), static_cast<int>(bytes.getSize()));
     if (text.containsIgnoreCase("<!DOCTYPE") || text.containsIgnoreCase("<!ENTITY")) throw std::runtime_error("External XML declarations are not supported.");
     int depth = 0, nodes = 0;
@@ -73,7 +73,7 @@ juce::String readXml(const juce::File& file)
         const auto* end = std::strchr(start + 1, '>'); if (!end) break;
         if (start[1] == '/') --depth;
         else if (start[1] != '?' && start[1] != '!')
-        { if (end[-1] != '/') ++depth; if (++nodes > 1000000 || depth > 128) throw std::runtime_error("Live Set XML is too complex."); }
+        { if (end[-1] != '/') ++depth; if (++nodes > 1000000 || depth > 128) throw std::runtime_error(".als project XML is too complex."); }
         cursor = end + 1;
     }
     return text;
@@ -94,7 +94,7 @@ int trackColor(const Xml* input)
     const auto index = numeric(text, -1);
     if (index == -1) return -1;
     if (index < 0 || index >= static_cast<double>(std::size(palette)) || std::floor(index) != index)
-        throw std::runtime_error("Unsupported track color index in Live Set.");
+        throw std::runtime_error("Unsupported track color index in .als project.");
     return palette[static_cast<size_t>(index)];
 }
 struct Importer
@@ -102,7 +102,7 @@ struct Importer
     juce::File source, destination; Project project; juce::StringArray warnings;
     std::map<juce::String, size_t> assets; std::map<juce::String, juce::String> trackIds; std::vector<juce::File> libraries; double beat = 0.5;
     void warn(const juce::String& message)
-    { if (!warnings.contains(message)) { if (warnings.size() >= 1024) throw std::runtime_error("Live Set has too many unsupported features to import."); warnings.add(message); } }
+    { if (!warnings.contains(message)) { if (warnings.size() >= 1024) throw std::runtime_error(".als project has too many unsupported features to import."); warnings.add(message); } }
     juce::File resolve(const Xml* ref)
     {
         auto relative = value(ref, "FileRef/RelativePath").replace("\\", "/");
@@ -340,7 +340,7 @@ struct Importer
         if (const auto* keys = path(input, "Notes/KeyTracks")) for (auto* key : keys->getChildIterator())
         {
             const auto keyValue = number(key, "MidiKey", 60);
-            if (keyValue < 0 || keyValue > 127 || std::floor(keyValue) != keyValue) throw std::runtime_error("Invalid MIDI key in Live Set.");
+            if (keyValue < 0 || keyValue > 127 || std::floor(keyValue) != keyValue) throw std::runtime_error("Invalid MIDI key in .als project.");
             const auto pitch = static_cast<int>(keyValue); const auto* notes = path(key, "Notes"); if (!notes) continue;
             for (auto* note : notes->getChildIterator())
             {
@@ -376,7 +376,7 @@ struct Importer
           if (!ordered.empty()) warn("MPE expression is sent as MIDI pitch bend, pressure and controllers; instrument support and bend-range handling determine the sound.");
           if (!ordered.empty() && track.sampler) warn("Opentone Sampler does not reproduce per-note MPE modulation; expressions remain in the editable clip.");
         }
-        if (project.clips.size() >= 10000) throw std::runtime_error("Live Set exceeds 10000 arrangement clips.");
+        if (project.clips.size() >= 10000) throw std::runtime_error(".als project exceeds 10000 arrangement clips.");
         project.clips.push_back(std::move(clip));
     }
     double warpTime(const Xml* clip, double beats) const
@@ -417,7 +417,7 @@ struct Importer
             Clip clip {newId(), track.id, asset.id, start, offset, duration}; clip.loop = false; clip.name = value(input, "Name"); clip.gain = gain; clip.color = trackColor(input); clip.enabled = !boolean(input, "Disabled", false); clip.annotation = value(input, "Annotation"); clip.playbackRate = playbackRate;
             clip.fadeIn = std::min(duration, std::max(0.0, fadeIn - (start - arrangementStart)));
             clip.fadeOut = std::min(duration, std::max(0.0, fadeOut - (arrangementEnd - start - duration)));
-            if (project.clips.size() >= 10000) throw std::runtime_error("Live Set exceeds 10000 arrangement clips.");
+            if (project.clips.size() >= 10000) throw std::runtime_error(".als project exceeds 10000 arrangement clips.");
             project.clips.push_back(std::move(clip)); start += duration; remaining -= duration; offset += duration * playbackRate;
             if (++pieces > 10000) throw std::runtime_error("An audio loop creates too many clips.");
             if (!loop) { if (remaining > 1.0e-9) warn("An audio clip was shortened at its source-file end."); break; }
@@ -442,7 +442,7 @@ struct Importer
             if (!clip->hasTagName(output.midi ? "MidiClip" : "AudioClip")) continue;
             if (output.midi) midiClip(clip, output); else audioClip(clip, output);
         }
-        if (sequence && count(path(sequence, "ClipSlotList"), output.midi ? "MidiClip" : "AudioClip") > 0) warn("Session View clips and scenes are intentionally omitted; Arrangement only.");
+        if (sequence && count(path(sequence, "ClipSlotList"), output.midi ? "MidiClip" : "AudioClip") > 0) warn("Clip launcher clips and scenes are outside the arrangement and were skipped.");
         project.tracks.push_back(std::move(output));
     }
 };
@@ -453,7 +453,7 @@ LoadResult loadAbletonSet(const juce::File& source, const juce::File& directory)
     try
     {
         auto root = juce::XmlDocument::parse(readXml(source)); const auto* live = path(root.get(), "LiveSet");
-        if (!root || !root->hasTagName("Ableton") || !live) throw std::runtime_error("Not a supported Ableton Live Set.");
+        if (!root || !root->hasTagName("Ableton") || !live) throw std::runtime_error("Unsupported .als project format.");
         Importer importer {source, directory};
         const auto* main = path(live, "MainTrack"); if (!main) main = path(live, "MasterTrack");
         importer.project.bpm = number(main, "DeviceChain/Mixer/Tempo/Manual", 120);
@@ -462,20 +462,20 @@ LoadResult loadAbletonSet(const juce::File& source, const juce::File& directory)
         const auto signature = static_cast<int>(juce::jlimit(0.0, 692.0, number(main, "DeviceChain/Mixer/TimeSignature/Manual", 201)));
         importer.project.numerator = signature % 99 + 1; importer.project.denominator = 1 << (signature / 99);
         if (const auto* locators = path(live, "Locators/Locators")) for (auto* locator : locators->getChildIterator())
-        { if (importer.project.locators.size() >= 4096) throw std::runtime_error("Live Set exceeds 4096 locators.");
+        { if (importer.project.locators.size() >= 4096) throw std::runtime_error(".als project exceeds 4096 locators.");
           importer.project.locators.push_back({std::max(0.0, number(locator, "Time", 0) * importer.beat), value(locator, "Name"), value(locator, "Annotation")}); }
         std::stable_sort(importer.project.locators.begin(), importer.project.locators.end(), [](const auto& a, const auto& b) { return a.time < b.time; });
 #if JUCE_MAC
         for (const auto& entry : juce::RangedDirectoryIterator(juce::File::getSpecialLocation(juce::File::globalApplicationsDirectory), false, "Ableton*.app", juce::File::findDirectories))
         { const auto library = entry.getFile().getChildFile("Contents/App-Resources/Core Library"); if (library.isDirectory()) importer.libraries.push_back(library); }
 #endif
-        const auto* tracks = path(live, "Tracks"); if (!tracks || tracks->getNumChildElements() > 512) throw std::runtime_error("Live Set has no tracks or exceeds 512 tracks.");
+        const auto* tracks = path(live, "Tracks"); if (!tracks || tracks->getNumChildElements() > 512) throw std::runtime_error(".als project has no tracks or exceeds 512 tracks.");
         int returns = 0;
         for (auto* track : tracks->getChildIterator())
         {
             if (!track->hasTagName("GroupTrack") && !track->hasTagName("AudioTrack") && !track->hasTagName("MidiTrack") && !track->hasTagName("ReturnTrack")) continue;
             const bool aux = track->hasTagName("ReturnTrack");
-            if (aux && returns >= maxReturns) throw std::runtime_error("Live Set exceeds 32 return tracks.");
+            if (aux && returns >= maxReturns) throw std::runtime_error(".als project exceeds 32 return tracks.");
             importer.track(track, aux ? returns++ : -1);
         }
         for (auto& track : importer.project.tracks) if (track.parentGroup.isNotEmpty())
@@ -505,9 +505,9 @@ LoadResult loadAbletonSet(const juce::File& source, const juce::File& directory)
         output.project.importNotes += importer.warnings.joinIntoString("\n");
         output.project.importNotes += "\n\nCompatibility limits: Session clips/scenes and live launching are intentionally omitted. Editable Arrangement clips are retained. take lanes/comping, frozen processing, groove, MIDI/key mappings, external inputs/outputs, custom input routes, cyclic audio routes, MIDI routing and clip/device envelopes and tempo/meter changes and Live warp algorithms are not reproduced. Unavailable devices remain visible; their original Live XML is retained when within the state-size limit, but is not executed.\n";
         output.result = validate(output.project); if (output.result.failed()) return output;
-        output.warning = importer.warnings.isEmpty() ? "Ableton arrangement imported" : "Ableton arrangement imported with limitations. See File > Import notes.";
+        output.warning = importer.warnings.isEmpty() ? "Arrangement imported" : "Arrangement imported with limitations. See File > Import notes.";
     }
-    catch (const std::exception& error) { output.result = juce::Result::fail("Could not import Live Set: " + juce::String(error.what())); }
+    catch (const std::exception& error) { output.result = juce::Result::fail("Could not import .als project: " + juce::String(error.what())); }
     return output;
 }
 }

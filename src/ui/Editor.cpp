@@ -563,7 +563,7 @@ bool Editor::perform(const InvocationInfo& info)
         case groupTracks: presenter.groupSelectedTracks(); break;
         case ungroupTracks: presenter.ungroupSelectedTrack(); break;
         case addMidiTrack: presenter.addMidiTrack(); break;
-        case importNotes: juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::InfoIcon, "Ableton import notes", presenter.project().importNotes, "Close", this); break;
+        case importNotes: juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::InfoIcon, "Import notes", presenter.project().importNotes, "Close", this); break;
         case selectAll:
             if (timeline.automationCommand('a')) break;
             if (midiPanel.noteFocused()) midiPanel.selectAllNotes(); else presenter.selectAllClips(); break;
@@ -658,7 +658,7 @@ void Editor::askSaveChanges(std::function<void(EditorPresenter::SaveChoice)> rep
 void Editor::chooseOpen()
 {
     if (choosing) return; choosing = true;
-    chooser = std::make_unique<juce::FileChooser>("Open Opentone project or Ableton Live Set", juce::File(), "*.opentone;*.als");
+    chooser = std::make_unique<juce::FileChooser>("Open a project (.opentone or .als)", juce::File(), "*.opentone;*.als");
     juce::Component::SafePointer<Editor> safe(this);
     chooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
         [safe](const juce::FileChooser& choice)
