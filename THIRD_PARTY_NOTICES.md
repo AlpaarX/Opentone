@@ -36,8 +36,7 @@ Opentone hosts Audio Units on macOS and VST3 plug-ins through JUCE's processor
 modules. VST2 hosting is disabled; no VST2 SDK is bundled. JUCE's upstream notice lists additional
 platform or unselected dependencies; Android, plugin-client and JavaScript modules
 are not selected by this project. System libraries and OS audio/graphics frameworks
-remain platform dependencies; Linux packages are listed in README.md.
+remain platform dependencies; Linux packages are listed in .docs/Build-and-Run.md.
 
 No external audio recordings, fonts or artwork are bundled. The Opentone icon is original artwork in assets/. Check fixtures are
-synthesized locally. The interface uses original styling inspired by desktop
-arrangement editors; Ableton assets and source are not used.
+synthesized locally.
